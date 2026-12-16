@@ -1,0 +1,169 @@
+<div class="page-header">
+  <div class="breadcrumbs">
+    <span>Dashboard</span>
+    <span class="separator">›</span>
+    <span>Expenses</span>
+    <span class="separator">›</span>
+    <span class="current">All Expenses</span>
+  </div>
+  <div class="title-row">
+    <h1>All Expenses</h1>
+    <button *appHasPermission="'EXPENSE:CREATE'" class="btn-primary" (click)="openCreateModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Create Expense
+    </button>
+  </div>
+</div>
+
+<div *ngIf="errorMessage && !showModal" class="alert-error" style="margin-bottom: 1rem;">{{ errorMessage }}</div>
+<div *ngIf="successMessage" class="alert-success" style="margin-bottom: 1rem;">{{ successMessage }}</div>
+
+<div class="card">
+  <div class="card-header filters-row">
+    <div class="search-input-wrapper flex-grow">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onFilterChange()" placeholder="Search all expenses...">
+    </div>
+
+    <div class="filter-actions">
+      <div class="select-wrapper" *ngIf="isAdmin">
+        <select [(ngModel)]="selectedUserId" (change)="onFilterChange()">
+          <option value="">All Users</option>
+          <option *ngFor="let u of distinctUsers" [value]="u.id">{{ u.name }}</option>
+        </select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+
+      <div class="select-wrapper">
+        <select [(ngModel)]="selectedCategoryId" (change)="onFilterChange()">
+          <option value="">All Categories</option>
+          <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+        </select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Expense Name</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Expense Date</th>
+          <th>Created By</th>
+          <th>Created At</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isLoading">
+          <td colspan="7" class="text-center" style="padding: 2rem;">Loading expenses...</td>
+        </tr>
+        <tr *ngIf="!isLoading && pagedExpenses.length === 0">
+          <td colspan="7" class="text-center" style="padding: 2rem;">No expenses found.</td>
+        </tr>
+        <tr *ngFor="let expense of pagedExpenses">
+          <td class="font-medium text-dark">{{ expense.title }}</td>
+          <td><span class="badge gray">{{ expense.categoryName || 'Uncategorized' }}</span></td>
+          <td class="font-bold text-dark">${{ expense.amount | number:'1.2-2' }}</td>
+          <td class="text-secondary">{{ expense.expenseDate | date:'mediumDate' }}</td>
+          <td>
+            <div class="user-cell">
+              <div class="avatar-small blue">{{ (expense.userFullName || 'U').substring(0, 1).toUpperCase() }}</div>
+              <span class="text-secondary">{{ expense.userFullName || ('User #' + expense.userId) }}</span>
+            </div>
+          </td>
+          <td class="text-secondary">{{ expense.createdAt | date:'short' }}</td>
+          <td class="actions-col">
+            <button class="action-btn" title="View" (click)="openViewModal(expense)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+            <button *appHasPermission="'EXPENSE:UPDATE'" class="action-btn" title="Edit" (click)="openEditModal(expense)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+            </button>
+            <button *appHasPermission="'EXPENSE:DELETE'" class="action-btn delete" title="Delete" (click)="deleteExpense(expense)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-footer">
+    <div class="results-text">
+      Showing {{ pagedExpenses.length }} of {{ filteredExpenses.length }} results
+    </div>
+    <div class="pagination-controls">
+      <button class="page-btn" [disabled]="page <= 1" (click)="page = page - 1">‹</button>
+      <button class="page-btn" *ngFor="let p of pageNumbers" [class.active]="p === page" (click)="page = p">{{ p }}</button>
+      <button class="page-btn" [disabled]="page >= totalPages" (click)="page = page + 1">›</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>{{ editingExpenseId ? 'Edit Expense' : 'Create Expense' }}</h2>
+      <button class="action-btn" (click)="closeModal()">✕</button>
+    </div>
+    <form (ngSubmit)="saveExpense()">
+      <div class="modal-body">
+        <div *ngIf="errorMessage" class="alert-error">{{ errorMessage }}</div>
+        <div class="form-field">
+          <label>Title *</label>
+          <input type="text" class="form-control" name="title" [(ngModel)]="formModel.title" required maxlength="100">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-field">
+            <label>Amount ($) *</label>
+            <input type="number" step="0.01" min="0.01" class="form-control" name="amount" [(ngModel)]="formModel.amount" required>
+          </div>
+          <div class="form-field">
+            <label>Expense Date *</label>
+            <input type="date" class="form-control" name="expenseDate" [(ngModel)]="formModel.expenseDate" required>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Category *</label>
+          <select class="form-control" name="categoryId" [(ngModel)]="formModel.categoryId" required>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Description</label>
+          <textarea class="form-control" name="description" [(ngModel)]="formModel.description" rows="3" maxlength="500"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : (editingExpenseId ? 'Update' : 'Create') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="viewingExpense">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Expense Details</h2>
+      <button class="action-btn" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div><strong>Title:</strong> {{ viewingExpense.title }}</div>
+      <div><strong>Created By:</strong> {{ viewingExpense.userFullName || ('User #' + viewingExpense.userId) }}</div>
+      <div><strong>Category:</strong> {{ viewingExpense.categoryName }}</div>
+      <div><strong>Amount:</strong> ${{ viewingExpense.amount | number:'1.2-2' }}</div>
+      <div><strong>Date:</strong> {{ viewingExpense.expenseDate | date:'mediumDate' }}</div>
+      <div><strong>Description:</strong> {{ viewingExpense.description || '—' }}</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" (click)="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
