@@ -1,0 +1,5 @@
+@import '../login/login.css';
+
+.input-field input {
+  padding-left: 1rem;
+}

@@ -1,0 +1,152 @@
+<div class="page-header">
+  <div class="title-row">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="subtitle text-secondary">
+        {{ scope === 'all' ? "Overview of your organization's spend and RBAC structure." : 'Overview of your personal spend and categories.' }}
+      </p>
+    </div>
+    <div *ngIf="isAdmin" class="select-wrapper">
+      <select [(ngModel)]="scope" (change)="onScopeChange()">
+        <option value="all">Organization View</option>
+        <option value="my">My Expenses Only</option>
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon-wrapper blue">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+    </div>
+    <div class="kpi-trend positive">{{ expenseCount }} entries</div>
+    <div class="kpi-label">Total Expenses</div>
+    <div class="kpi-value">${{ totalExpenses | number:'1.2-2' }}</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-wrapper light-blue">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+    </div>
+    <div class="kpi-trend positive">Active</div>
+    <div class="kpi-label">Total Categories</div>
+    <div class="kpi-value">{{ totalCategories }}</div>
+  </div>
+
+  <div class="kpi-card" *ngIf="isAdmin; else userEntriesCard">
+    <div class="kpi-icon-wrapper light-blue">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    </div>
+    <div class="kpi-trend positive">Registered</div>
+    <div class="kpi-label">Total Users</div>
+    <div class="kpi-value">{{ totalUsers }}</div>
+  </div>
+  <ng-template #userEntriesCard>
+    <div class="kpi-card">
+      <div class="kpi-icon-wrapper light-blue">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg>
+      </div>
+      <div class="kpi-trend positive">Logged</div>
+      <div class="kpi-label">Expense Entries</div>
+      <div class="kpi-value">{{ expenseCount }}</div>
+    </div>
+  </ng-template>
+
+  <div class="kpi-card" *ngIf="isAdmin; else topCatCard">
+    <div class="kpi-icon-wrapper light-blue">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+    </div>
+    <div class="kpi-trend positive">RBAC</div>
+    <div class="kpi-label">Total Roles</div>
+    <div class="kpi-value">{{ totalRoles }}</div>
+  </div>
+  <ng-template #topCatCard>
+    <div class="kpi-card">
+      <div class="kpi-icon-wrapper light-blue">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      </div>
+      <div class="kpi-trend positive">Highest Spend</div>
+      <div class="kpi-label">Top Category</div>
+      <div class="kpi-value" style="font-size: 1.25rem;">{{ topCategoryName }}</div>
+    </div>
+  </ng-template>
+</div>
+
+<div class="charts-grid">
+  <div class="card chart-card-lg">
+    <div class="card-header filters-row border-none">
+      <h3 class="font-bold text-dark m-0">Monthly Expense Trend (Last 6 Months)</h3>
+    </div>
+    <div class="chart-container">
+      <canvas baseChart
+        [data]="lineChartData"
+        [options]="lineChartOptions"
+        [type]="'line'">
+      </canvas>
+    </div>
+  </div>
+
+  <div class="card chart-card-sm">
+    <div class="card-header border-none">
+      <h3 class="font-bold text-dark m-0">Expenses by Category</h3>
+    </div>
+    <div class="chart-container donut-container" *ngIf="categoryBreakdown.length > 0; else emptyChart">
+      <canvas baseChart
+        [data]="doughnutChartData"
+        [options]="doughnutChartOptions"
+        [type]="'doughnut'">
+      </canvas>
+    </div>
+    <ng-template #emptyChart>
+      <div class="text-secondary text-center" style="padding: 3rem 1rem;">No category data yet.</div>
+    </ng-template>
+
+    <div class="custom-legend" *ngIf="categoryBreakdown.length > 0">
+      <div class="legend-item" *ngFor="let item of categoryBreakdown.slice(0, 5); let i = index">
+        <div class="legend-marker" [style.background-color]="chartPalette[i % chartPalette.length]"></div>
+        <span class="legend-label">{{ item.categoryName }}</span>
+        <span class="legend-value">{{ item.percentage }}%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header filters-row">
+    <div>
+      <h3 class="font-bold text-dark m-0">Recent Expenses</h3>
+    </div>
+    <a [routerLink]="isAdmin && scope === 'all' ? '/all-expenses' : '/my-expenses'" class="text-blue text-sm font-medium">View All</a>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table dashboard-table">
+      <thead>
+        <tr>
+          <th>EXPENSE NAME</th>
+          <th>CATEGORY</th>
+          <th>AMOUNT</th>
+          <th>CREATED BY</th>
+          <th>DATE</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isLoading">
+          <td colspan="5" class="text-center" style="padding: 2rem;">Loading recent expenses...</td>
+        </tr>
+        <tr *ngIf="!isLoading && recentExpenses.length === 0">
+          <td colspan="5" class="text-center" style="padding: 2rem;">No expenses found.</td>
+        </tr>
+        <tr *ngFor="let expense of recentExpenses">
+          <td class="font-medium text-dark">{{ expense.title }}</td>
+          <td><span class="badge gray">{{ expense.categoryName || 'Uncategorized' }}</span></td>
+          <td class="font-bold text-dark">${{ expense.amount | number:'1.2-2' }}</td>
+          <td class="text-secondary">{{ expense.userFullName || ('User #' + expense.userId) }}</td>
+          <td class="text-secondary">{{ expense.expenseDate | date:'mediumDate' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
