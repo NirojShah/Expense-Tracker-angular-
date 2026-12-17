@@ -66,6 +66,17 @@ export class Profile implements OnInit {
   saveProfile(): void {
     this.errorMessage = null;
     this.successMessage = null;
+
+    if (!this.fullName.trim()) {
+      this.errorMessage = 'Full name cannot be empty.';
+      return;
+    }
+
+    if (this.newPassword.trim() && !this.currentPassword.trim()) {
+      this.errorMessage = 'Enter your current password to set a new password.';
+      return;
+    }
+
     this.isSaving = true;
 
     const payload: Record<string, string> = {

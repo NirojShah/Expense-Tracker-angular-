@@ -10,6 +10,13 @@ export interface AlertPreference {
   weeklyDigestEnabled: boolean;
   alertEmail: string;
   smtpConfigured?: boolean;
+  inAppNotificationsEnabled?: boolean;
+  pushNotificationsEnabled?: boolean;
+  notifyOnExpenseCreate?: boolean;
+  notifyOnExpenseUpdate?: boolean;
+  notifyOnHighExpense?: boolean;
+  digestNotificationEnabled?: boolean;
+  pushSubscriptionCount?: number;
 }
 
 export interface MailAlertLog {

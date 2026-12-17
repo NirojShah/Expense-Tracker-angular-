@@ -98,7 +98,7 @@
           [id]="'role-' + role.id"
           [checked]="selectedRoleKeys.includes(role.roleKey)"
           (change)="toggleRoleSelection(role.roleKey)">
-        <label [for]="'role-' + role.id" style="font-weight: 500; color: #1e293b;">
+        <label [for]="'role-' + role.id" class="text-dark" style="font-weight: 500;">
           {{ role.roleKey }} <span class="text-secondary" style="font-weight: 400;">— {{ role.description }}</span>
         </label>
       </div>

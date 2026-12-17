@@ -2,6 +2,8 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AlertPreference, AlertService, MailAlertLog } from '../../services/alert.service';
+import { NotificationCenterService, PushSubscriptionRecord } from '../../services/notification.service';
+import { ThemeMode, ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-settings',
@@ -13,8 +15,11 @@ import { AlertPreference, AlertService, MailAlertLog } from '../../services/aler
 export class Settings implements OnInit {
   private readonly STORAGE_KEY = 'app_preferences';
   private alertService = inject(AlertService);
+  private notificationService = inject(NotificationCenterService);
+  private themeService = inject(ThemeService);
   private cdr = inject(ChangeDetectorRef);
 
+  themeMode: ThemeMode = 'light';
   currency = 'USD ($)';
   dateFormat = 'MM/DD/YYYY';
 
@@ -24,6 +29,16 @@ export class Settings implements OnInit {
   weeklyDigestEnabled = false;
   alertEmail = '';
   smtpConfigured = false;
+
+  inAppNotificationsEnabled = true;
+  pushNotificationsEnabled = true;
+  notifyOnExpenseCreate = true;
+  notifyOnExpenseUpdate = false;
+  notifyOnHighExpense = true;
+  digestNotificationEnabled = true;
+  browserPermission = 'default';
+  pushSubscriptions: PushSubscriptionRecord[] = [];
+  streamConnected = false;
 
   alertLogs: MailAlertLog[] = [];
   isLoading = false;
@@ -45,8 +60,32 @@ export class Settings implements OnInit {
         }
       }
     }
+    this.themeMode = this.themeService.currentMode;
+    this.themeService.mode$.subscribe(mode => {
+      this.themeMode = mode;
+      this.cdr.markForCheck();
+    });
     this.loadPreferences();
     this.loadLogs();
+    this.loadPushSubscriptions();
+    this.notificationService.pushPermission$.subscribe(perm => {
+      this.browserPermission = perm;
+      this.cdr.markForCheck();
+    });
+    this.notificationService.streamConnected$.subscribe(connected => {
+      this.streamConnected = connected;
+      this.cdr.markForCheck();
+    });
+  }
+
+  loadPushSubscriptions(): void {
+    this.notificationService.getPushSubscriptions().subscribe({
+      next: (subs) => {
+        this.pushSubscriptions = subs;
+        this.cdr.markForCheck();
+      },
+      error: () => {}
+    });
   }
 
   loadPreferences(): void {
@@ -59,6 +98,12 @@ export class Settings implements OnInit {
         this.weeklyDigestEnabled = pref.weeklyDigestEnabled;
         this.alertEmail = pref.alertEmail || '';
         this.smtpConfigured = !!pref.smtpConfigured;
+        this.inAppNotificationsEnabled = pref.inAppNotificationsEnabled ?? true;
+        this.pushNotificationsEnabled = pref.pushNotificationsEnabled ?? true;
+        this.notifyOnExpenseCreate = pref.notifyOnExpenseCreate ?? true;
+        this.notifyOnExpenseUpdate = pref.notifyOnExpenseUpdate ?? false;
+        this.notifyOnHighExpense = pref.notifyOnHighExpense ?? true;
+        this.digestNotificationEnabled = pref.digestNotificationEnabled ?? true;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -80,12 +125,14 @@ export class Settings implements OnInit {
   }
 
   saveSettings(): void {
+    this.themeService.setTheme(this.themeMode);
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem(
         this.STORAGE_KEY,
         JSON.stringify({
           currency: this.currency,
-          dateFormat: this.dateFormat
+          dateFormat: this.dateFormat,
+          themeMode: this.themeMode
         })
       );
     }
@@ -99,7 +146,13 @@ export class Settings implements OnInit {
       highExpenseAlertEnabled: this.highExpenseAlertEnabled,
       alertThreshold: Number(this.alertThreshold || 500),
       weeklyDigestEnabled: this.weeklyDigestEnabled,
-      alertEmail: this.alertEmail.trim()
+      alertEmail: this.alertEmail.trim(),
+      inAppNotificationsEnabled: this.inAppNotificationsEnabled,
+      pushNotificationsEnabled: this.pushNotificationsEnabled,
+      notifyOnExpenseCreate: this.notifyOnExpenseCreate,
+      notifyOnExpenseUpdate: this.notifyOnExpenseUpdate,
+      notifyOnHighExpense: this.notifyOnHighExpense,
+      digestNotificationEnabled: this.digestNotificationEnabled
     }).subscribe({
       next: (updated) => {
         this.smtpConfigured = !!updated.smtpConfigured;
@@ -154,6 +207,62 @@ export class Settings implements OnInit {
       error: (err) => {
         this.isTesting = false;
         this.errorMessage = err?.error?.message || 'Failed to trigger weekly digest.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  async enableBrowserPush(): Promise<void> {
+    this.savedMessage = null;
+    this.errorMessage = null;
+    const result = await this.notificationService.requestBrowserPermissionAndRegister();
+    this.browserPermission = result.permission;
+    if (result.permission === 'granted') {
+      this.pushNotificationsEnabled = true;
+      this.savedMessage = 'Browser push notifications enabled and this device is registered.';
+      this.loadPushSubscriptions();
+    } else if (result.permission === 'denied') {
+      this.errorMessage = 'Browser notification permission is blocked. Enable notifications in your browser site settings.';
+    } else if (result.permission === 'unsupported') {
+      this.errorMessage = 'Browser Notifications API is not supported in this browser; in-app live SSE toasts remain active.';
+    }
+    this.cdr.markForCheck();
+  }
+
+  sendTestPush(): void {
+    this.isTesting = true;
+    this.savedMessage = null;
+    this.errorMessage = null;
+    this.notificationService.sendTestPush().subscribe({
+      next: () => {
+        this.isTesting = false;
+        this.savedMessage = 'Test push & in-app notification dispatched.';
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.isTesting = false;
+        this.errorMessage = err?.error?.message || 'Failed to dispatch test push notification.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  setThemeMode(mode: ThemeMode): void {
+    this.themeMode = mode;
+    this.themeService.setTheme(mode);
+    this.savedMessage = `Theme switched to ${mode.charAt(0).toUpperCase() + mode.slice(1)} mode.`;
+    this.cdr.markForCheck();
+  }
+
+  removePushDevice(id: number): void {
+    this.notificationService.removePushSubscription(id).subscribe({
+      next: () => {
+        this.pushSubscriptions = this.pushSubscriptions.filter(s => s.id !== id);
+        this.savedMessage = 'Push device removed.';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.errorMessage = 'Failed to remove push device.';
         this.cdr.markForCheck();
       }
     });

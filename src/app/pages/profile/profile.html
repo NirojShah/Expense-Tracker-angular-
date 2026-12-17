@@ -37,7 +37,7 @@
     </div>
 
     <div style="margin-top: 1.25rem; text-align: left;" *ngIf="profile?.permissions?.length">
-      <div style="font-size: 0.75rem; font-weight: 600; color: #64748b; margin-bottom: 0.4rem;">GRANTED PERMISSIONS</div>
+      <div class="text-secondary" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.4rem;">GRANTED PERMISSIONS</div>
       <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
         <span class="badge blue" *ngFor="let perm of profile?.permissions">{{ perm }}</span>
       </div>

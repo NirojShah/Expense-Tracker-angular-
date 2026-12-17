@@ -64,10 +64,9 @@ export class MyExpenses implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
-      if (params['q']) {
-        this.searchTerm = params['q'];
-        this.page = 1;
-      }
+      this.searchTerm = params['q'] || '';
+      this.page = 1;
+      this.cdr.markForCheck();
     });
     this.loadData();
   }

@@ -15,10 +15,10 @@
 }
 
 .kpi-card {
-  background-color: #ffffff;
+  background-color: var(--bg-surface);
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
   padding: 1.5rem;
   position: relative;
 }
@@ -34,13 +34,13 @@
 }
 
 .kpi-icon-wrapper.blue {
-  background-color: #eff6ff;
-  color: #2563eb;
+  background-color: var(--badge-blue-bg);
+  color: var(--badge-blue-fg);
 }
 
 .kpi-icon-wrapper.light-blue {
-  background-color: #f0fdfa;
-  color: #0d9488;
+  background-color: var(--badge-teal-bg);
+  color: var(--badge-teal-fg);
 }
 
 .kpi-icon-wrapper svg {
@@ -70,7 +70,7 @@
 
 .kpi-label {
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-secondary);
   font-weight: 500;
   margin-bottom: 0.25rem;
 }
@@ -78,7 +78,7 @@
 .kpi-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-dark);
 }
 
 .charts-grid {
@@ -140,17 +140,17 @@
 .bg-blue-400 { background-color: #60a5fa; }
 
 .legend-label {
-  color: #475569;
+  color: var(--text-secondary);
   flex-grow: 1;
 }
 
 .legend-value {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 .text-blue {
-  color: #2563eb;
+  color: var(--primary-color);
   text-decoration: none;
 }
 
@@ -166,6 +166,6 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background-color: #ffffff;
-  border-bottom: 1px solid #f1f5f9;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
 }

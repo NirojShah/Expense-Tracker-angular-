@@ -1,9 +1,10 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import {
   ExpenseService,
   ExpenseResponse,
@@ -11,6 +12,7 @@ import {
 } from '../../services/expense.service';
 import { AuthService } from '../../services/auth.service';
 import { AdminService } from '../../services/admin.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,11 +21,13 @@ import { AdminService } from '../../services/admin.service';
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, OnDestroy {
   private expenseService = inject(ExpenseService);
   private authService = inject(AuthService);
   private adminService = inject(AdminService);
+  private themeService = inject(ThemeService);
   private cdr = inject(ChangeDetectorRef);
+  private themeSub: Subscription | null = null;
 
   recentExpenses: ExpenseResponse[] = [];
   categoryBreakdown: CategoryBreakdownItem[] = [];
@@ -111,7 +115,48 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     this.scope = this.isAdmin ? 'all' : 'my';
+    this.themeSub = this.themeService.isDark$.subscribe(dark => {
+      this.applyChartTheme(dark);
+      this.cdr.markForCheck();
+    });
     this.loadData();
+  }
+
+  ngOnDestroy(): void {
+    this.themeSub?.unsubscribe();
+  }
+
+  private applyChartTheme(dark: boolean): void {
+    const gridColor = dark ? '#1f2937' : '#e2e8f0';
+    const tickColor = dark ? '#94a3b8' : '#64748b';
+    const surfaceColor = dark ? '#111827' : '#ffffff';
+
+    this.lineChartOptions = {
+      ...this.lineChartOptions,
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: tickColor }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: gridColor },
+          ticks: { color: tickColor },
+          border: { dash: [5, 5], display: false }
+        }
+      }
+    };
+
+    if (this.lineChartData.datasets[0]) {
+      this.lineChartData = {
+        ...this.lineChartData,
+        datasets: [{
+          ...this.lineChartData.datasets[0],
+          pointBackgroundColor: surfaceColor,
+          pointHoverBorderColor: surfaceColor
+        }]
+      };
+    }
   }
 
   onScopeChange(): void {
