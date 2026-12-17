@@ -1,0 +1,22 @@
+<div class="layout-container">
+  <app-sidebar class="sidebar"></app-sidebar>
+  <div class="main-content-wrapper">
+    <app-header class="header"></app-header>
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <div class="toast-stack" *ngIf="toasts.length > 0">
+    <div *ngFor="let toast of toasts"
+         class="live-toast"
+         [ngClass]="toast.severity.toLowerCase()"
+         (click)="openToast(toast)">
+      <div class="toast-body">
+        <div class="toast-title">{{ toast.title }}</div>
+        <div class="toast-msg">{{ toast.message }}</div>
+      </div>
+      <button type="button" class="toast-close" (click)="dismissToast($event, toast.toastId)" title="Dismiss">×</button>
+    </div>
+  </div>
+</div>

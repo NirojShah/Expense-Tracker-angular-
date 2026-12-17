@@ -1,59 +1,47 @@
-# ExpenseTrackerAngular
+# Expense Tracker — Angular 21 Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.2.
+Modern Angular 21 standalone-component frontend for the **Expensive Tracker** full-stack application, featuring JWT authentication, RBAC route guards & structural permission directives, live Chart.js analytics, and full CRUD workflows.
 
-## Development server
+---
 
-To start a local development server, run:
+## Features
 
+- **Authentication & Session Security**
+  - Sign In (`/login`) with quick demo credential buttons (`Admin` & `Standard User`)
+  - Self-registration (`/signup`) matching backend validation rules
+  - HTTP Interceptor (`authInterceptor`) attaching Bearer JWTs and handling `401` session expiration
+  - Server-backed Logout (`POST /auth/logout`) revoking token `jti`
+- **RBAC UI Enforcement**
+  - `authGuard` & `adminGuard` protecting authenticated and admin routes
+  - `*appHasPermission="'EXPENSE:CREATE'"` structural directive dynamically controlling action buttons
+- **Analytics & Expense Management**
+  - **Dashboard** (`/dashboard`) — Live KPI cards, 6-month trend line chart, and category breakdown doughnut chart (`ng2-charts` / `chart.js`)
+  - **My Expenses** (`/my-expenses`) — Create, edit, view, delete, search, category filter, pagination, and CSV export
+  - **All Expenses** (`/all-expenses`) — Organization-wide view (Admin) or scoped view (User) with user/category filters
+  - **Categories** (`/categories`) — Full CRUD with duplicate and in-use protection
+  - **Profile** (`/profile`) — View roles/permissions and update name, phone, or password
+- **Admin RBAC Console** (`/users`, `/roles`, `/resources`, `/actions`, `/permissions`)
+  - Manage user active status & assigned roles
+  - Create/edit/delete custom roles, resources, and actions
+  - Interactive Role × Resource × Action permissions matrix
+
+---
+
+## Running Locally
+
+### Prerequisites
+- Node.js 20+ and npm
+- Spring Boot backend running on `http://localhost:8080`
+
+### Development Server
 ```bash
-ng serve
+npm install
+npm start
 ```
+Open `http://localhost:4200/`.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+### Build & Tests
 ```bash
-ng generate component component-name
+npm run build
+npx ng test --watch=false
 ```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

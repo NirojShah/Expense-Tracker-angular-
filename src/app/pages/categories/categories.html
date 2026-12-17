@@ -1,0 +1,103 @@
+<div class="page-header">
+  <div class="breadcrumbs">
+    <span>Dashboard</span>
+    <span class="separator">›</span>
+    <span class="current">Categories</span>
+  </div>
+  <div class="title-row">
+    <h1>Categories</h1>
+    <button *appHasPermission="'CATEGORY:CREATE'" class="btn-primary" (click)="openCreateModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Create Category
+    </button>
+  </div>
+</div>
+
+<div *ngIf="errorMessage && !showModal" class="alert-error" style="margin-bottom: 1rem;">{{ errorMessage }}</div>
+<div *ngIf="successMessage" class="alert-success" style="margin-bottom: 1rem;">{{ successMessage }}</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="search-input-wrapper" style="max-width: 360px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" [(ngModel)]="searchTerm" placeholder="Search categories...">
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Created By</th>
+          <th>Created Date</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isLoading">
+          <td colspan="5" class="text-center" style="padding: 2rem;">Loading categories...</td>
+        </tr>
+        <tr *ngIf="!isLoading && filteredCategories.length === 0">
+          <td colspan="5" class="text-center" style="padding: 2rem;">No categories found.</td>
+        </tr>
+        <tr *ngFor="let category of filteredCategories">
+          <td>
+            <div class="category-name">
+              <span class="badge blue">{{ category.name.substring(0, 2).toUpperCase() }}</span>
+              <span>{{ category.name }}</span>
+            </div>
+          </td>
+          <td class="text-secondary">{{ category.description || '-' }}</td>
+          <td class="text-secondary">{{ category.userFullName || ('User #' + category.userId) }}</td>
+          <td class="text-secondary">{{ category.createdAt | date:'mediumDate' }}</td>
+          <td class="actions-col">
+            <button *appHasPermission="'CATEGORY:UPDATE'" class="action-btn" title="Edit" (click)="openEditModal(category)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+            </button>
+            <button *appHasPermission="'CATEGORY:DELETE'" class="action-btn delete" title="Delete" (click)="deleteCategory(category)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>{{ editingCategoryId ? 'Edit Category' : 'Create Category' }}</h2>
+      <button class="action-btn" (click)="closeModal()">✕</button>
+    </div>
+    <form (ngSubmit)="saveCategory()">
+      <div class="modal-body">
+        <div *ngIf="errorMessage" class="alert-error">{{ errorMessage }}</div>
+        <div class="form-field">
+          <label>Name *</label>
+          <input type="text" class="form-control" name="catName" [(ngModel)]="formModel.name" required maxlength="50" placeholder="e.g. Travel">
+        </div>
+        <div class="form-field">
+          <label>Description</label>
+          <textarea class="form-control" name="catDesc" [(ngModel)]="formModel.description" rows="3" placeholder="Optional description"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : (editingCategoryId ? 'Update' : 'Create') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,333 @@
+<div class="page-header">
+  <div class="breadcrumbs">
+    <span>Dashboard</span>
+    <span class="separator">›</span>
+    <span class="current">Settings</span>
+  </div>
+  <div class="title-row">
+    <h1>Settings</h1>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <button class="btn-outline" (click)="sendTestPush()" [disabled]="isTesting">
+        Send Test Push
+      </button>
+      <button class="btn-outline" (click)="sendTestEmail()" [disabled]="isTesting">
+        {{ isTesting ? 'Sending...' : 'Send Test Mail' }}
+      </button>
+      <button class="btn-outline" (click)="sendDigestNow()" [disabled]="isTesting">
+        Send Digest Now
+      </button>
+      <button class="btn-primary" (click)="saveSettings()" [disabled]="isSaving">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        {{ isSaving ? 'Saving...' : 'Save Settings' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="errorMessage" class="alert-error" style="margin-bottom: 1rem;">{{ errorMessage }}</div>
+<div *ngIf="savedMessage" class="alert-success" style="margin-bottom: 1rem;">{{ savedMessage }}</div>
+
+<div class="settings-container">
+  <div class="card settings-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </div>
+        <div>
+          <h3 class="section-title">Appearance &amp; Theme</h3>
+          <p class="section-desc">Choose light mode, dark mode, or automatically match your operating system.</p>
+        </div>
+      </div>
+      <span class="badge blue">Active: {{ themeMode | titlecase }}</span>
+    </div>
+
+    <div class="theme-options-grid">
+      <button type="button" class="theme-option-card" [class.active]="themeMode === 'light'" (click)="setThemeMode('light')">
+        <span class="theme-preview light"></span>
+        <span class="theme-option-name">Light Mode</span>
+        <span class="theme-option-desc">Clean bright surfaces for daytime clarity</span>
+      </button>
+
+      <button type="button" class="theme-option-card" [class.active]="themeMode === 'dark'" (click)="setThemeMode('dark')">
+        <span class="theme-preview dark"></span>
+        <span class="theme-option-name">Dark Mode</span>
+        <span class="theme-option-desc">Low-glare slate surfaces for dark environments</span>
+      </button>
+
+      <button type="button" class="theme-option-card" [class.active]="themeMode === 'system'" (click)="setThemeMode('system')">
+        <span class="theme-preview system"></span>
+        <span class="theme-option-name">System Auto</span>
+        <span class="theme-option-desc">Follows your OS light/dark appearance</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card settings-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </div>
+        <div>
+          <h3 class="section-title">Regional Preferences</h3>
+          <p class="section-desc">Manage your currency and date display preferences.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Currency</label>
+        <div class="select-wrapper">
+          <select class="form-input" style="width: 100%;" [(ngModel)]="currency">
+            <option>USD ($)</option>
+            <option>EUR (€)</option>
+            <option>GBP (£)</option>
+            <option>INR (₹)</option>
+          </select>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Date Format</label>
+        <div class="select-wrapper">
+          <select class="form-input" style="width: 100%;" [(ngModel)]="dateFormat">
+            <option>MM/DD/YYYY</option>
+            <option>DD/MM/YYYY</option>
+            <option>YYYY-MM-DD</option>
+          </select>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card settings-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <div>
+          <h3 class="section-title">In-App &amp; Push Notifications</h3>
+          <p class="section-desc">Configure real-time browser push delivery, in-app toast banners, bell feed triggers, and registered devices.</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <span class="badge" [ngClass]="streamConnected ? 'green' : 'gray'">
+          {{ streamConnected ? 'Live Stream Connected' : 'Stream Connecting' }}
+        </span>
+        <span class="badge" [ngClass]="browserPermission === 'granted' ? 'green' : (browserPermission === 'denied' ? 'red' : 'blue')">
+          Browser Push: {{ browserPermission | titlecase }}
+        </span>
+        <button class="btn-outline" (click)="enableBrowserPush()" *ngIf="browserPermission !== 'granted'">
+          Enable Browser Push
+        </button>
+      </div>
+    </div>
+
+    <div class="toggle-list">
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">In-App Notification Center</h4>
+          <p class="toggle-desc">Store notifications in the header bell menu and Notifications feed with unread badge tracking.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="inAppNotificationsEnabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Real-Time Push Notifications (SSE &amp; Desktop)</h4>
+          <p class="toggle-desc">Deliver instant floating toasts in the app and native browser notifications when permission is granted.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="pushNotificationsEnabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Notify on New Expense</h4>
+          <p class="toggle-desc">Trigger an in-app and push alert whenever a new expense is created.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="notifyOnExpenseCreate">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Notify on Expense Update</h4>
+          <p class="toggle-desc">Trigger alerts when existing expenses are edited or reassigned.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="notifyOnExpenseUpdate">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Notify on High-Expense Threshold</h4>
+          <p class="toggle-desc">Trigger urgent warning notifications when an expense reaches or exceeds ${{ alertThreshold }}.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="notifyOnHighExpense">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Weekly Digest In-App Alert</h4>
+          <p class="toggle-desc">Post weekly spend summaries inside the Notification Center in addition to email.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="digestNotificationEnabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="push-devices-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h4 class="toggle-title" style="margin: 0;">Registered Push Devices ({{ pushSubscriptions.length }})</h4>
+        <button class="btn-outline" (click)="enableBrowserPush()" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+          Register This Browser
+        </button>
+      </div>
+      <div class="table-container" *ngIf="pushSubscriptions.length > 0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Permission</th>
+              <th>Last Activity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let sub of pushSubscriptions">
+              <td class="font-medium text-dark">{{ sub.deviceName }}</td>
+              <td><span class="badge green">{{ sub.permissionState }}</span></td>
+              <td class="text-secondary">{{ (sub.lastUsedAt || sub.createdAt) | date:'short' }}</td>
+              <td>
+                <button class="btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;" (click)="removePushDevice(sub.id)">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p *ngIf="pushSubscriptions.length === 0" class="toggle-desc" style="margin: 0;">
+        No browser push devices registered yet. Click "Register This Browser" to enable desktop notifications on this device.
+      </p>
+    </div>
+  </div>
+
+  <div class="card settings-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="icon-wrapper">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        </div>
+        <div>
+          <h3 class="section-title">Email Alerts &amp; Digests</h3>
+          <p class="section-desc">Configure automated SMTP email alerts on new expenses, high-spend thresholds, and weekly summaries.</p>
+        </div>
+      </div>
+      <span class="badge" [ngClass]="smtpConfigured ? 'green' : 'blue'">
+        {{ smtpConfigured ? 'SMTP Live' : 'Audit Log Mode (Set MAIL_USERNAME/PASSWORD for SMTP)' }}
+      </span>
+    </div>
+
+    <div class="form-grid" style="margin-bottom: 1.5rem;">
+      <div class="form-group">
+        <label>Alert Recipient Email</label>
+        <input type="email" class="form-input" [(ngModel)]="alertEmail" placeholder="alerts@example.com">
+      </div>
+      <div class="form-group">
+        <label>High-Expense Alert Threshold ($)</label>
+        <input type="number" min="1" step="10" class="form-input" [(ngModel)]="alertThreshold">
+      </div>
+    </div>
+
+    <div class="toggle-list">
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Email Notifications</h4>
+          <p class="toggle-desc">Receive an email alert whenever a new expense is logged.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="emailNotificationsEnabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">High-Expense Threshold Alert</h4>
+          <p class="toggle-desc">Highlight and send an urgent alert when an expense reaches or exceeds ${{ alertThreshold }}.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="highExpenseAlertEnabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="toggle-item">
+        <div class="toggle-info">
+          <h4 class="toggle-title">Weekly Digest</h4>
+          <p class="toggle-desc">Receive a scheduled Monday morning summary of your last 7 days of expenses.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="weeklyDigestEnabled">
+          <span class="slider round"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header filters-row">
+      <h3 class="section-title" style="margin: 0;">Recent Mail Alert Delivery Log</h3>
+      <span class="text-secondary" style="font-size: 0.85rem;">{{ alertLogs.length }} event(s)</span>
+    </div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Recipient</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="alertLogs.length === 0">
+            <td colspan="5" class="text-center" style="padding: 1.5rem;">No mail alerts triggered yet. Click "Send Test Mail" or log an expense.</td>
+          </tr>
+          <tr *ngFor="let log of alertLogs.slice(0, 10)">
+            <td><span class="badge blue">{{ log.alertType }}</span></td>
+            <td class="text-secondary">{{ log.recipientEmail }}</td>
+            <td class="font-medium text-dark">{{ log.subject }}</td>
+            <td>
+              <span class="badge" [ngClass]="log.status === 'SENT' ? 'green' : (log.status === 'FAILED' ? 'red' : 'gray')">
+                {{ log.status }}
+              </span>
+            </td>
+            <td class="text-secondary">{{ log.createdAt | date:'short' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

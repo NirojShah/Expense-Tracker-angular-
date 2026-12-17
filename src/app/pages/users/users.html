@@ -1,0 +1,113 @@
+<div class="page-header">
+  <div class="breadcrumbs">
+    <span>Dashboard</span>
+    <span class="separator">›</span>
+    <span>User Management</span>
+    <span class="separator">›</span>
+    <span class="current">Users</span>
+  </div>
+  <div class="title-row">
+    <h1>Users</h1>
+  </div>
+</div>
+
+<div *ngIf="errorMessage && !editingUser" class="alert-error" style="margin-bottom: 1rem;">{{ errorMessage }}</div>
+<div *ngIf="successMessage" class="alert-success" style="margin-bottom: 1rem;">{{ successMessage }}</div>
+
+<div class="card">
+  <div class="card-header filters-row">
+    <div class="search-input-wrapper flex-grow" style="max-width: 400px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" [(ngModel)]="searchTerm" placeholder="Search users by name or email...">
+    </div>
+
+    <div class="filter-actions">
+      <div class="select-wrapper">
+        <select [(ngModel)]="selectedRole">
+          <option value="">All Roles</option>
+          <option *ngFor="let r of roles" [value]="r.roleKey">{{ r.roleKey }}</option>
+        </select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Phone</th>
+          <th>Assigned Roles</th>
+          <th>Status</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isLoading">
+          <td colspan="5" class="text-center" style="padding: 2rem;">Loading users...</td>
+        </tr>
+        <tr *ngIf="!isLoading && filteredUsers.length === 0">
+          <td colspan="5" class="text-center" style="padding: 2rem;">No users found.</td>
+        </tr>
+        <tr *ngFor="let user of filteredUsers">
+          <td>
+            <div class="user-cell" style="gap: 1rem;">
+              <div class="avatar-small blue" style="width: 36px; height: 36px; font-size: 0.9rem;">{{ initials(user.fullName) }}</div>
+              <div style="display: flex; flex-direction: column;">
+                <span class="font-medium text-dark">{{ user.fullName }}</span>
+                <span class="text-secondary" style="font-size: 0.8rem;">{{ user.email }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="text-secondary">{{ user.phone }}</td>
+          <td>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <span class="badge blue" *ngFor="let r of user.roles">{{ r }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="user.active ? 'green' : 'gray'">
+              {{ user.active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td class="actions-col">
+            <button class="btn-outline" style="padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 0.4rem;" (click)="openRoleModal(user)">
+              Assign Roles
+            </button>
+            <button class="btn-outline" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;" (click)="toggleStatus(user)">
+              {{ user.active ? 'Deactivate' : 'Activate' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="editingUser">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Assign Roles — {{ editingUser.fullName }}</h2>
+      <button class="action-btn" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="errorMessage" class="alert-error">{{ errorMessage }}</div>
+      <div *ngFor="let role of roles" style="display: flex; align-items: center; gap: 0.6rem;">
+        <input type="checkbox"
+          [id]="'role-' + role.id"
+          [checked]="selectedRoleKeys.includes(role.roleKey)"
+          (change)="toggleRoleSelection(role.roleKey)">
+        <label [for]="'role-' + role.id" class="text-dark" style="font-weight: 500;">
+          {{ role.roleKey }} <span class="text-secondary" style="font-weight: 400;">— {{ role.description }}</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" (click)="closeModal()">Cancel</button>
+      <button class="btn-primary" [disabled]="isSaving" (click)="saveRoles()">
+        {{ isSaving ? 'Saving...' : 'Save Roles' }}
+      </button>
+    </div>
+  </div>
+</div>

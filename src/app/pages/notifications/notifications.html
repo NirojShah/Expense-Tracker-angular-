@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div class="breadcrumbs">
+    <span>Dashboard</span>
+    <span class="separator">›</span>
+    <span class="current">Notifications</span>
+  </div>
+  <div class="title-row">
+    <h1>Activity &amp; Notifications</h1>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <button class="btn-outline" (click)="sendTestPush()">Send Test Push</button>
+      <button class="btn-outline" (click)="clearRead()">Clear Read</button>
+      <button class="btn-outline" (click)="markAllRead()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        Mark all as read
+      </button>
+      <a routerLink="/settings" class="btn-primary" style="text-decoration: none;">Configure Alerts</a>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="statusMessage" class="alert-success" style="margin-bottom: 1rem;">{{ statusMessage }}</div>
+
+<div class="filter-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+  <button class="filter-chip" [class.active]="filter === 'all'" (click)="setFilter('all')">All</button>
+  <button class="filter-chip" [class.active]="filter === 'unread'" (click)="setFilter('unread')">Unread</button>
+  <button class="filter-chip" [class.active]="filter === 'high'" (click)="setFilter('high')">High Expense Alerts</button>
+  <button class="filter-chip" [class.active]="filter === 'mail'" (click)="setFilter('mail')">Mail Delivery Log</button>
+</div>
+
+<div class="card">
+  <div class="notifications-list">
+    <div *ngIf="isLoading" class="text-center" style="padding: 2rem;">Loading activity...</div>
+    <div *ngIf="!isLoading && visibleItems.length === 0" class="text-center text-secondary" style="padding: 2rem;">
+      No notifications in this view. Click "Send Test Push" or adjust your rules in Settings.
+    </div>
+    <div *ngFor="let item of visibleItems" class="notification-item" [class.unread]="item.unread" (click)="openItem(item)">
+      <div class="notif-icon-wrapper" [ngClass]="item.tone">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <div class="notif-content">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <h4 class="notif-title" style="margin: 0;">{{ item.title }}</h4>
+          <span class="badge" [ngClass]="item.source === 'in-app' ? 'blue' : 'gray'">{{ item.source === 'in-app' ? 'In-App / Push' : 'Email' }}</span>
+        </div>
+        <p class="notif-desc">{{ item.description }}</p>
+        <span class="notif-time">{{ item.time }}</span>
+      </div>
+      <div class="notif-controls" *ngIf="item.id">
+        <button *ngIf="item.unread" class="btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.78rem;" (click)="markRead(item); $event.stopPropagation()">
+          Mark Read
+        </button>
+        <button class="btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.78rem;" (click)="deleteItem($event, item)">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

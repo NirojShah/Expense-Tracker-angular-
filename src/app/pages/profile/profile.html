@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div class="breadcrumbs">
+    <span>Dashboard</span>
+    <span class="separator">›</span>
+    <span class="current">Profile</span>
+  </div>
+  <div class="title-row">
+    <h1>My Profile</h1>
+    <button class="btn-primary" (click)="saveProfile()" [disabled]="isSaving || isLoading">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      {{ isSaving ? 'Saving...' : 'Save Changes' }}
+    </button>
+  </div>
+</div>
+
+<div *ngIf="errorMessage" class="alert-error" style="margin-bottom: 1rem;">{{ errorMessage }}</div>
+<div *ngIf="successMessage" class="alert-success" style="margin-bottom: 1rem;">{{ successMessage }}</div>
+
+<div class="profile-container">
+  <div class="card profile-sidebar">
+    <div class="avatar-section">
+      <div class="avatar-large">{{ initials }}</div>
+    </div>
+    <h2 class="profile-name">{{ profile?.fullName || 'Loading...' }}</h2>
+    <p class="profile-role">{{ (profile?.roles || []).join(', ') || 'ROLE_USER' }}</p>
+
+    <div class="profile-stats">
+      <div class="stat-item">
+        <span class="stat-value">{{ expenseCount }}</span>
+        <span class="stat-label">Expenses</span>
+      </div>
+      <div class="divider-vertical"></div>
+      <div class="stat-item">
+        <span class="stat-value">${{ totalAmount | number:'1.0-0' }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.25rem; text-align: left;" *ngIf="profile?.permissions?.length">
+      <div class="text-secondary" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.4rem;">GRANTED PERMISSIONS</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+        <span class="badge blue" *ngFor="let perm of profile?.permissions">{{ perm }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card profile-content">
+    <h3 class="section-heading">Personal Information</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" [(ngModel)]="fullName" class="form-input" placeholder="Full Name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" [value]="profile?.email || ''" class="form-input" disabled>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" [(ngModel)]="phone" class="form-input" placeholder="10-13 digits">
+      </div>
+    </div>
+
+    <h3 class="section-heading mt-2rem">Change Password (Optional)</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" [(ngModel)]="currentPassword" placeholder="Enter current password" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" [(ngModel)]="newPassword" placeholder="Min 8 chars, upper/lower/digit/symbol" class="form-input">
+      </div>
+    </div>
+  </div>
+</div>
